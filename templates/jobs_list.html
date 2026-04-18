@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}求人一覧{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>求人一覧</h1>
+  <a class="btn btn-primary" href="{{ url_for('new_job') }}">+ 求人作成</a>
+</div>
+
+{% if jobs %}
+<table class="table">
+  <thead>
+    <tr><th>タイトル</th><th>部署</th><th>勤務地</th><th>雇用形態</th><th>応募数</th><th>ステータス</th><th>作成日</th></tr>
+  </thead>
+  <tbody>
+    {% for j in jobs %}
+    <tr>
+      <td><a href="{{ url_for('job_detail', job_id=j.id) }}"><strong>{{ j.title }}</strong></a></td>
+      <td>{{ j.department or "—" }}</td>
+      <td>{{ j.location or "—" }}</td>
+      <td>{{ j.employment_type or "—" }}</td>
+      <td>{{ j.applicants }}</td>
+      <td><span class="badge badge-{{ 'open' if j.status == '公開中' else 'closed' }}">{{ j.status }}</span></td>
+      <td>{{ j.created_at|datetime }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">求人が登録されていません。<a href="{{ url_for('new_job') }}">最初の求人を作成</a>してください。</p>
+{% endif %}
+{% endblock %}

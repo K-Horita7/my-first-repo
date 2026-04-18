@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ candidate.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ candidate.name }}</h1>
+    <div class="meta">
+      <span>求人: <a href="{{ url_for('job_detail', job_id=candidate.job_id) }}">{{ candidate.job_title }}</a></span>
+      <span class="badge">{{ candidate.stage }}</span>
+      <span>{{ '★' * candidate.rating }}{{ '☆' * (5 - candidate.rating) }}</span>
+    </div>
+    <div class="meta muted">
+      {% if candidate.email %}<span>{{ candidate.email }}</span>{% endif %}
+      {% if candidate.phone %}<span>{{ candidate.phone }}</span>{% endif %}
+      <span>登録: {{ candidate.created_at|datetime }}</span>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('edit_candidate', cand_id=candidate.id) }}">編集</a>
+    <form method="post" action="{{ url_for('delete_candidate', cand_id=candidate.id) }}" class="inline"
+          onsubmit="return confirm('この応募者を削除しますか？');">
+      <button class="btn btn-danger" type="submit">削除</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h3>ステージ変更</h3>
+  <form method="post" action="{{ url_for('move_stage', cand_id=candidate.id) }}" class="stage-form">
+    {% for s in stages %}
+      <button type="submit" name="stage" value="{{ s }}"
+              class="btn {% if s == candidate.stage %}btn-primary{% endif %}">{{ s }}</button>
+    {% endfor %}
+  </form>
+</div>
+
+{% if candidate.resume %}
+<div class="card">
+  <h3>職歴・スキル</h3>
+  <pre class="description">{{ candidate.resume }}</pre>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>メモ</h3>
+  <form method="post" action="{{ url_for('add_note', cand_id=candidate.id) }}" class="form">
+    <label>投稿者
+      <input type="text" name="author" placeholder="担当者名">
+    </label>
+    <label>内容
+      <textarea name="body" rows="3" required></textarea>
+    </label>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">メモを追加</button>
+    </div>
+  </form>
+
+  {% if notes %}
+  <ul class="notes">
+    {% for n in notes %}
+    <li>
+      <div class="note-meta"><strong>{{ n.author }}</strong> · {{ n.created_at|datetime }}
+        <form method="post" action="{{ url_for('delete_note', note_id=n.id) }}" class="inline"
+              onsubmit="return confirm('メモを削除しますか？');">
+          <button type="submit" class="link-btn">削除</button>
+        </form>
+      </div>
+      <div class="note-body">{{ n.body }}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">まだメモはありません。</p>
+  {% endif %}
+</div>
+{% endblock %}

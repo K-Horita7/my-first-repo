@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ "求人編集" if job else "求人作成" }}{% endblock %}
+{% block content %}
+<h1>{{ "求人編集" if job else "求人作成" }}</h1>
+
+<form method="post" class="form">
+  <label>タイトル <span class="req">*</span>
+    <input type="text" name="title" required value="{{ job.title if job else '' }}">
+  </label>
+  <div class="row">
+    <label>部署
+      <input type="text" name="department" value="{{ job.department if job else '' }}">
+    </label>
+    <label>勤務地
+      <input type="text" name="location" value="{{ job.location if job else '' }}">
+    </label>
+  </div>
+  <div class="row">
+    <label>雇用形態
+      <input type="text" name="employment_type" placeholder="正社員 / 契約 / 業務委託など"
+             value="{{ job.employment_type if job else '' }}">
+    </label>
+    <label>ステータス
+      <select name="status">
+        {% for s in ['公開中', '停止中', 'クローズ'] %}
+          <option value="{{ s }}" {% if job and job.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <label>職務内容
+    <textarea name="description" rows="8">{{ job.description if job else '' }}</textarea>
+  </label>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ "更新" if job else "作成" }}</button>
+    <a href="{{ url_for('list_jobs') }}" class="btn">キャンセル</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ "応募者編集" if candidate else "応募者登録" }}{% endblock %}
+{% block content %}
+<h1>{{ "応募者編集" if candidate else "応募者登録" }}</h1>
+
+{% if not jobs %}
+  <p class="muted">先に求人を作成してください。<a href="{{ url_for('new_job') }}">求人作成</a></p>
+{% else %}
+<form method="post" class="form">
+  <label>求人 <span class="req">*</span>
+    <select name="job_id" required>
+      {% for j in jobs %}
+        <option value="{{ j.id }}"
+          {% if candidate and candidate.job_id == j.id %}selected
+          {% elif not candidate and preselect == j.id %}selected{% endif %}>
+          {{ j.title }}
+        </option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>氏名 <span class="req">*</span>
+    <input type="text" name="name" required value="{{ candidate.name if candidate else '' }}">
+  </label>
+  <div class="row">
+    <label>メール
+      <input type="email" name="email" value="{{ candidate.email if candidate else '' }}">
+    </label>
+    <label>電話
+      <input type="tel" name="phone" value="{{ candidate.phone if candidate else '' }}">
+    </label>
+  </div>
+  <div class="row">
+    <label>ステージ
+      <select name="stage">
+        {% for s in stages %}
+          <option value="{{ s }}" {% if candidate and candidate.stage == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>評価 (0〜5)
+      <input type="number" name="rating" min="0" max="5"
+             value="{{ candidate.rating if candidate else 0 }}">
+    </label>
+  </div>
+  <label>職歴・スキル
+    <textarea name="resume" rows="8">{{ candidate.resume if candidate else '' }}</textarea>
+  </label>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ "更新" if candidate else "登録" }}</button>
+    <a href="{{ url_for('list_candidates') }}" class="btn">キャンセル</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

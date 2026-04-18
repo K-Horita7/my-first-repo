@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ job.title }}</h1>
+    <div class="meta">
+      {% if job.department %}<span>{{ job.department }}</span>{% endif %}
+      {% if job.location %}<span>{{ job.location }}</span>{% endif %}
+      {% if job.employment_type %}<span>{{ job.employment_type }}</span>{% endif %}
+      <span class="badge badge-{{ 'open' if job.status == '公開中' else 'closed' }}">{{ job.status }}</span>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('new_candidate', job_id=job.id) }}">+ 応募者追加</a>
+    <a class="btn" href="{{ url_for('edit_job', job_id=job.id) }}">編集</a>
+    <form method="post" action="{{ url_for('delete_job', job_id=job.id) }}" class="inline"
+          onsubmit="return confirm('この求人を削除しますか？関連する応募者も全て削除されます。');">
+      <button class="btn btn-danger" type="submit">削除</button>
+    </form>
+  </div>
+</div>
+
+{% if job.description %}
+<div class="card">
+  <h3>職務内容</h3>
+  <pre class="description">{{ job.description }}</pre>
+</div>
+{% endif %}
+
+<h2>選考パイプライン</h2>
+<div class="pipeline">
+  {% for stage in stages %}
+  <div class="pipeline-col">
+    <div class="pipeline-header">
+      <span>{{ stage }}</span>
+      <span class="count">{{ pipeline[stage]|length }}</span>
+    </div>
+    <div class="pipeline-body">
+      {% for c in pipeline[stage] %}
+      <div class="pipeline-card">
+        <a href="{{ url_for('candidate_detail', cand_id=c.id) }}">{{ c.name }}</a>
+        <div class="muted small">{{ c.updated_at|datetime }}</div>
+      </div>
+      {% else %}
+      <div class="empty">—</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

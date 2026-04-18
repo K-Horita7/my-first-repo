@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}応募者一覧{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>応募者一覧</h1>
+  <a class="btn btn-primary" href="{{ url_for('new_candidate') }}">+ 応募者登録</a>
+</div>
+
+<form class="filters" method="get">
+  <input type="text" name="q" placeholder="氏名・メール・職歴で検索" value="{{ q }}">
+  <select name="stage">
+    <option value="">全ステージ</option>
+    {% for s in stages %}
+      <option value="{{ s }}" {% if s == stage %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">絞り込み</button>
+  {% if q or stage %}<a class="btn" href="{{ url_for('list_candidates') }}">クリア</a>{% endif %}
+</form>
+
+{% if candidates %}
+<table class="table">
+  <thead>
+    <tr><th>氏名</th><th>求人</th><th>ステージ</th><th>評価</th><th>連絡先</th><th>更新日時</th></tr>
+  </thead>
+  <tbody>
+    {% for c in candidates %}
+    <tr>
+      <td><a href="{{ url_for('candidate_detail', cand_id=c.id) }}"><strong>{{ c.name }}</strong></a></td>
+      <td>{{ c.job_title }}</td>
+      <td><span class="badge">{{ c.stage }}</span></td>
+      <td>{{ '★' * c.rating }}{{ '☆' * (5 - c.rating) }}</td>
+      <td>{{ c.email or '—' }}</td>
+      <td>{{ c.updated_at|datetime }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">該当する応募者がいません。</p>
+{% endif %}
+{% endblock %}

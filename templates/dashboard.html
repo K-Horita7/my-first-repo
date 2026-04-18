@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}ダッシュボード{% endblock %}
+{% block content %}
+<h1>ダッシュボード</h1>
+
+<div class="cards">
+  <div class="card stat">
+    <div class="stat-label">求人数</div>
+    <div class="stat-value">{{ job_count }}</div>
+    <a href="{{ url_for('list_jobs') }}">一覧を見る →</a>
+  </div>
+  <div class="card stat">
+    <div class="stat-label">応募者数</div>
+    <div class="stat-value">{{ cand_count }}</div>
+    <a href="{{ url_for('list_candidates') }}">一覧を見る →</a>
+  </div>
+</div>
+
+<h2>選考ステージ別</h2>
+<div class="pipeline-summary">
+  {% for s in stages %}
+    <a class="stage-chip" href="{{ url_for('list_candidates', stage=s) }}">
+      <span class="stage-name">{{ s }}</span>
+      <span class="stage-count">{{ stage_counts.get(s, 0) }}</span>
+    </a>
+  {% endfor %}
+</div>
+
+<h2>最近の活動</h2>
+{% if recent %}
+<table class="table">
+  <thead><tr><th>応募者</th><th>求人</th><th>ステージ</th><th>更新日時</th></tr></thead>
+  <tbody>
+    {% for r in recent %}
+    <tr>
+      <td><a href="{{ url_for('candidate_detail', cand_id=r.id) }}">{{ r.name }}</a></td>
+      <td>{{ r.job_title }}</td>
+      <td><span class="badge">{{ r.stage }}</span></td>
+      <td>{{ r.updated_at|datetime }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">まだ応募者が登録されていません。</p>
+{% endif %}
+{% endblock %}
